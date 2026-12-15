@@ -1,29 +1,16 @@
-import argparse
-from Bio import Phylo
-from io import StringIO
-
-def  parsowanie_drzewa_biopython(plik,drzewo):
-    if plik!=None:
-        return Phylo.read(plik, "newick")
-    else:
-        return Phylo.read(StringIO(drzewo), "newick")
+from parsowanie_drzewa_biopython import parser_drzewa
+from parsowanie_argumentów import parser
 
 def main():
-    parser = argparse.ArgumentParser(prog='programy.py')
-    parser.add_argument('-f', '--filename')
-    parser.add_argument('-t',"--tree")
-    args = parser.parse_args()
-
-    assert (args.filename is None) != (args.tree is None), \
-        "Podaj dokładnie jeden argument: -f albo -t"
-    
+    #parser-funkcja parsująca argumenty podane przy uruchamianiu programu
+    args = parser()
+    #przypisanie argumentów do zmiennych
     plik=args.filename
     drzewo_newick=args.tree
+    
     wlasny_parser=False
-
-    wynik=parsowanie_drzewa_biopython(plik,drzewo_newick)
-
-
+    #parser_drzewa - funkcja tworząca drzewo z podanych danych wejściowych
+    wynik=parser_drzewa(plik,drzewo_newick)
 
 if __name__ == "__main__":
     main()
