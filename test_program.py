@@ -2,6 +2,9 @@ import sys
 from parsowanie_drzewa_biopython import parser_drzewa
 import pytest
 from parsowanie_argumentów import parser
+from io import StringIO
+from etykiety_liści import zmień_etykietę
+from zapis_drzewa import zapisz_drzewo
 
 #----Testy parsowania argumentów----
 
@@ -76,3 +79,84 @@ def test_tworzenie_niepoprawnych_danych_tekstowych():
 def test_niepoprawny_newick(plik,drzewo):
     with pytest.raises(Exception):
         wynik =parser_drzewa(plik, drzewo)
+
+
+#----Testy zapisu i wizualizacji drzewa----
+
+def test_zapis_drzewa_do_pliku(tmp_path):
+    drzewo = parser_drzewa(None, "((z,c),b);")
+    ścieżka = tmp_path / "drzewo.png"
+    
+    zapisz_drzewo(drzewo, str(ścieżka))
+    
+    #sprawdzanie czy plik powstał i nie jest pusty
+    assert ścieżka.exists()
+    assert ścieżka.stat().st_size > 0
+    
+def test_wypisywanie_drzewa_na_stdout(monkeypatch):
+    drzewo = parser_drzewa(None, "((z,c),b);")
+    bufor = StringIO()
+    monkeypatch.setattr(sys, "stdout", bufor)
+    #podmiana sys.stdout na pusty bufor StringIO, przechwytuje to co byłoby wydrukowane na ekran
+    zapisz_drzewo(drzewo, None)
+
+#sprawdza czy na wyjściu standardowym pojawiły się etykiety liści oraz _ rysunku ASCII
+    wyjście = bufor.getvalue()
+    assert "z" in wyjście
+    assert "c" in wyjście
+    assert "b" in wyjście
+    assert "_" in wyjście
+
+
+#----Testy nowych flag w parserze----
+
+def test_flag_o_n_output(monkeypatch, tmp_path):
+    plik_wyjściowy = tmp_path / "drzewo.png"
+    monkeypatch.setattr(
+    sys,
+    "argv",
+    ["program.py", "-t", "((a,c),b);", "-o", "a", "-n", "z", "-output", str(plik_wyjściowy)],
+    )
+    args = parser()
+    #symulacja uruchomienia programu w konsoli
+	
+    #sprawdza czy args zapisało oczekiwane wartości
+    assert args.tree == "((a,c),b);"
+    assert args.old == "a"
+    assert args.new == "z"
+    assert args.output == str(plik_wyjściowy)
+	
+#parametrize, żeby odpalić ten sam test z różnymi argumentami
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["program.py", "-t", "((a,c),b);", "-o", "a"], #brak -n
+        ["program.py", "-t", "((a,c),b);", "-n", "z"], #brak -o
+    ],
+)
+def test_niekompletne_flagi(monkeypatch, argv):
+    monkeypatch.setattr(sys, "argv", argv)
+
+    #test przechodzi tylko gdy parser() zablokuje wywołanie AssertionError
+    with pytest.raises(AssertionError):
+        parser()
+
+
+#----Testy zmiany etykiety liścia----
+
+def test_zmiana_etykiety():
+    drzewo = parser_drzewa(None, "((a,c),b);")
+    zmienione = zmień_etykietę(drzewo, "a", "z")
+
+    nazwy_liści = [liść.name for liść in zmienione.get_terminals()]
+
+    #sprawdza czy zmień_etykietę() poprawnie zmieniło nazwy danych liści
+    assert nazwy_liści == ["z", "c", "b"]
+	
+def test_zmiany_nieistniejącej_etykiety():
+    #sprawdza czy próba zmiany etykiety, której nie było w drzewie, nie popsuje drzewa
+    drzewo = parser_drzewa(None, "((a,c),b);")
+    zmienione = zmień_etykietę(drzewo, "x", "z")
+
+    nazwy_liści = [liść.name for liść in zmienione.get_terminals()]
+    assert nazwy_liści == ["a", "c", "b"]
