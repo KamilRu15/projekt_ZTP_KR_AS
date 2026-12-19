@@ -14,8 +14,7 @@ def main():
 
 	#Jeżeli zmienna własny_parser jest True to wypisze liste reprezentującą drzewo 
 	if własny_parser:
-        print(wlasny_parser(plik,drzewo_newick))
-	
+		print(wlasny_parser(plik,drzewo_newick))
 	wynik=parser_drzewa(plik,drzewo_newick)
     
     if args.old is not None and args.new is not None:
