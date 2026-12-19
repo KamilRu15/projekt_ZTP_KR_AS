@@ -13,7 +13,7 @@ def wlasny_parser(plik,drzewo):
         raise ValueError("Musisz podać dokładnie jedno drzewo z ; na końcu")
 
     #Sprawdzanie czy drzewo nie jest puste
-    if not drzewo.strp():
+    if not drzewo.strip():
         raise ValueError("Pusty plik")
 
     #Sprawdzenie czy na końcu jest ";"
