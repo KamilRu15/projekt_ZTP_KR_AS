@@ -9,5 +9,9 @@ def  parser_drzewa(plik,drzewo):
     for lisc in wynik.get_terminals():
         if not lisc.name or not lisc.name.strip():
             raise ValueError("Podaj nazwę dla każdego liścia")
+    
+    #Sprawdzenie czy na końcu jest ";"
+    if drzewo[-1] != ";":
+        raise ValueError("Brak średnika")
 
     return wynik
