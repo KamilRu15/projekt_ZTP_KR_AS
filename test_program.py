@@ -5,6 +5,8 @@ from parsowanie_argumentów import parser
 from io import StringIO
 from etykiety_liści import zmień_etykietę
 from zapis_drzewa import zapisz_drzewo
+from własny_parser import wlasny_parser
+
 
 #----Testy parsowania argumentów----
 
@@ -38,7 +40,8 @@ def test_brak_argumentów(monkeypatch) :
     monkeypatch.setattr(sys,"argv",["program.py"])
     with pytest.raises(AssertionError):
         parser()
-        
+
+
 
 #----Testy parsera drzewa biopythonowego----
 
@@ -59,7 +62,7 @@ def test_tworzenie_drzewa_z_pliku_biopython(tmp_path):
 #Tworzenie drzewa z nieistniejącego pliku-wynik Exception 
 def test_tworzenie_drzewa_z_nieistniejącego_pliku_biopython(): 
     with pytest.raises(Exception):
-        wynik =parser_drzewa(plik,None)
+        wynik =parser_drzewa('plik',None)
 
 
 #W pliku jest więcej niż jedno drzewo-wynik valueError 
@@ -68,17 +71,47 @@ def test_wiecej_niz_1_drzewo_pliku_biopython(tmp_path):
     plik.write_text("(A,B);\n(C,D);\n")
     with pytest.raises(ValueError):
         parser_drzewa(plik, None)
-    
-#Ogólny test sprawdzający czy działa tworzenie drzewa z tekstu - wynik tworzy drzewo
-def test_tworzenie_niepoprawnych_danych_tekstowych():  
-    wynik =parser_drzewa(None,"(A,B);")
-    assert wynik != None
 
 #Tworzenie drzewa z niepoprawnego formatu newick - wynik Exception
 @pytest.mark.parametrize("plik, drzewo", [(None,"(A,b,);"),(None,"(A,B;"),(None,")(A,B);")])
 def test_niepoprawny_newick(plik,drzewo):
     with pytest.raises(Exception):
         wynik =parser_drzewa(plik, drzewo)
+
+
+
+#----Testy własnego parsera----
+
+#Ogólny test sprawdzający czy działa tworzenie drzewa z tekstu - wynik tworzy drzewo
+def test_tworzenie_drzewa_z_txt_własny_parser():  
+    wynik =wlasny_parser(None,"(A,B);")
+    assert wynik != None
+
+#Ogólny test sprawdzający czy działa tworzenie drzewa z pliku - wynik tworzy drzewo
+def test_tworzenie_drzewa_z_pliku_własny_parser(tmp_path):   
+    plik = tmp_path / "drzewo1.txt"
+    plik.write_text("(A,B);")
+    wynik = wlasny_parser(plik,None)
+    assert wynik is not None
+
+#Tworzenie drzewa z nieistniejącego pliku-wynik Exception 
+def test_tworzenie_drzewa_z_nieistniejącego_pliku_własny_parser(): 
+    with pytest.raises(Exception):
+        wynik =wlasny_parser('plik',None)
+
+#W pliku jest więcej niż jedno drzewo-wynik valueError 
+def test_wiecej_niz_1_drzewo_pliku_własny_parser(tmp_path): 
+    plik = tmp_path / "plik"
+    plik.write_text("(A,B);\n(C,D);\n")
+    with pytest.raises(ValueError):
+        wlasny_parser(plik, None)
+
+#Tworzenie drzewa z niepoprawnego formatu newick - wynik Exception
+@pytest.mark.parametrize("plik, drzewo", [(None,"(A,b,);"),(None,"(A,B;"),(None,")(A,B);")])
+def test_niepoprawny_newick_własny_parser(plik,drzewo):
+    with pytest.raises(Exception):
+        wynik=wlasny_parser(plik, drzewo)
+
 
 
 #----Testy zapisu i wizualizacji drzewa----
