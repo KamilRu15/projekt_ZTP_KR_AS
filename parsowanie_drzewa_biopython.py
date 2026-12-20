@@ -11,6 +11,10 @@ def  parser_drzewa(plik,drzewo):
             raise ValueError("Podaj nazwę dla każdego liścia")
     
     #Sprawdzenie czy na końcu jest ";"
+    if plik != None:
+        with open(plik) as f:
+            drzewo = f.read()
+
     if drzewo[-1] != ";":
         raise ValueError("Brak średnika")
 
