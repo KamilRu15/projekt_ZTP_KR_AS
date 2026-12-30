@@ -4,6 +4,7 @@ from własny_parser import wlasny_parser
 from etykiety_liści import zmień_etykietę
 from zapis_drzewa import zapisz_drzewo
 from usuwanie_lisci import wczytaj_liste_etykiet, usun_liscie
+from unifikacja_etykiet import unifikuj_etykiety_lisci
 
 def main():
     #parser-funkcja parsująca argumenty podane przy uruchamianiu programu
@@ -23,6 +24,10 @@ def main():
 		wynik = usun_liscie(wynik, etykiety_do_usuniecia)
 		#wykorzystanie funkcji usuwania liści, jesli podany został argument remove
 
+    if args.unify:
+	    wynik = unifikuj_etykiety_lisci(wynik)
+	    #jesli podano opcję -u, to użyje funkcji unifikacji etykiet 
+    
     if args.old is not None and args.new is not None:
         wynik = zmień_etykietę(wynik, args.old, args.new)
         #jeśli podano opcje -o, -n uruchomi się funkcja zmień_etykietę
