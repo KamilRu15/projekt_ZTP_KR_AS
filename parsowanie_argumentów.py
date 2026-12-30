@@ -7,6 +7,7 @@ def parser():
     parser.add_argument('-t',"--tree")
     parser.add_argument('-o', '--old')
     parser.add_argument("-n", "--new")
+    parser.add_argument('-r', '--remove', help="ścieżka do pliku z etykietami liści do usunięcia")
     parser.add_argument('-output', '--output')
     args = parser.parse_args()
 
